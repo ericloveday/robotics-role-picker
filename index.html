@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VEX IQ Role Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Fira+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#1E2761;
+    --navy2:#273269;
+    --ice:#CADCFC;
+    --orange:#FF6B35;
+    --bg:#F7F9FC;
+    --card:#EEF2FA;
+    --muted:#5C6B8A;
+    --white:#FFFFFF;
+    --good:#1F7A54;
+    --good-bg:#E6F4EE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Montserrat',sans-serif;
+    background:var(--bg);
+    color:var(--navy);
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:720px;
+    margin:0 auto;
+    padding:32px 20px 60px;
+  }
+  .eyebrow{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:2.5px;
+    color:var(--orange);
+    text-transform:uppercase;
+  }
+  h1{
+    font-size:30px;
+    font-weight:800;
+    line-height:1.15;
+    margin:8px 0 6px;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.5;
+    margin:0 0 26px;
+  }
+
+  /* ---- Screens ---- */
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* ---- Welcome ---- */
+  .badge-row{
+    display:flex;
+    gap:10px;
+    margin:22px 0 30px;
+    flex-wrap:wrap;
+  }
+  .badge{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--card);
+    border-radius:999px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--navy);
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none;}
+
+  label.field-label{
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  input[type="text"]{
+    width:100%;
+    font-family:'Montserrat',sans-serif;
+    font-size:16px;
+    font-weight:600;
+    padding:14px 16px;
+    border-radius:10px;
+    border:2px solid #DCE3F0;
+    background:var(--white);
+    color:var(--navy);
+    outline:none;
+  }
+  input[type="text"]:focus{border-color:var(--orange);}
+
+  button{
+    font-family:'Montserrat',sans-serif;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-primary{
+    background:var(--navy);
+    color:var(--white);
+    font-weight:700;
+    font-size:15px;
+    padding:15px 26px;
+    border-radius:10px;
+    width:100%;
+    margin-top:22px;
+    transition:transform .12s ease, background .15s ease;
+  }
+  .btn-primary:hover{background:var(--navy2);}
+  .btn-primary:active{transform:scale(0.98);}
+  .btn-primary:disabled{opacity:0.4;cursor:not-allowed;}
+  .btn-secondary{
+    background:transparent;
+    color:var(--navy);
+    font-weight:700;
+    font-size:14px;
+    padding:12px 18px;
+    border-radius:10px;
+    border:2px solid #DCE3F0;
+  }
+  .btn-secondary:hover{border-color:var(--navy);}
+
+  /* ---- Quiz ---- */
+  .progress-track{
+    height:6px;
+    background:#DCE3F0;
+    border-radius:99px;
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--orange);
+    border-radius:99px;
+    transition:width .3s ease;
+    width:0%;
+  }
+  .progress-label{
+    font-size:12px;
+    font-weight:700;
+    color:var(--muted);
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin-bottom:28px;
+  }
+  .q-card{
+    background:var(--white);
+    border-radius:16px;
+    padding:34px 28px;
+    box-shadow:0 8px 24px rgba(30,39,97,0.08);
+    min-height:210px;
+  }
+  .q-number{
+    font-family:'Fira Mono',monospace;
+    font-size:13px;
+    color:var(--orange);
+    font-weight:500;
+    margin-bottom:10px;
+  }
+  .q-text{
+    font-size:20px;
+    font-weight:600;
+    line-height:1.4;
+    margin-bottom:26px;
+  }
+  .likert{
+    display:flex;
+    gap:8px;
+  }
+  .likert button{
+    flex:1;
+    background:var(--card);
+    border:2px solid transparent;
+    border-radius:10px;
+    padding:14px 4px 10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    transition:all .12s ease;
+  }
+  .likert button .num{
+    width:26px;height:26px;
+    border-radius:50%;
+    background:var(--white);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;
+    font-size:13px;
+    color:var(--navy);
+  }
+  .likert button .lbl{
+    font-size:10px;
+    font-weight:600;
+    color:var(--muted);
+    text-align:center;
+    line-height:1.2;
+  }
+  .likert button:hover{background:var(--ice);}
+  .likert button.selected{background:var(--navy);}
+  .likert button.selected .num{background:var(--orange);color:var(--white);}
+  .likert button.selected .lbl{color:var(--ice);}
+
+  .quiz-nav{
+    display:flex;
+    justify-content:space-between;
+    margin-top:20px;
+  }
+
+  /* ---- Results ---- */
+  .result-hero{
+    background:var(--navy);
+    border-radius:18px;
+    padding:32px 28px;
+    color:var(--white);
+    position:relative;
+    overflow:hidden;
+    margin-bottom:26px;
+  }
+  .result-hero .circle{
+    position:absolute;
+    border-radius:50%;
+    background:var(--navy2);
+  }
+  .result-hero .c1{width:180px;height:180px;top:-70px;right:-60px;}
+  .result-hero .c2{width:130px;height:130px;bottom:-60px;left:-40px;}
+  .result-hero .content{position:relative;z-index:1;}
+  .result-eyebrow{
+    font-size:12px;font-weight:700;letter-spacing:2px;color:var(--orange);text-transform:uppercase;
+  }
+  .result-role{
+    font-size:34px;font-weight:800;margin:8px 0 10px;
+  }
+  .result-tagline{
+    font-size:15px;color:var(--ice);font-style:italic;margin-bottom:16px;
+  }
+  .result-desc{
+    font-size:14.5px;line-height:1.55;color:#E4EAF7;
+  }
+
+  .bars{
+    background:var(--white);
+    border-radius:16px;
+    padding:24px 26px 8px;
+    box-shadow:0 8px 24px rgba(30,39,97,0.08);
+    margin-bottom:22px;
+  }
+  .bars h3{
+    font-size:13px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 18px;
+  }
+  .bar-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .bar-row .name{
+    width:100px;
+    font-size:13.5px;
+    font-weight:700;
+    flex:none;
+  }
+  .bar-track{
+    flex:1;
+    background:var(--card);
+    border-radius:8px;
+    height:16px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    border-radius:8px;
+    background:var(--ice);
+    transition:width .8s ease;
+    width:0%;
+  }
+  .bar-fill.top{background:var(--orange);}
+  .bar-row .score{
+    width:34px;
+    text-align:right;
+    font-family:'Fira Mono',monospace;
+    font-size:13px;
+    color:var(--muted);
+    flex:none;
+  }
+
+  .also-strong{
+    font-size:13.5px;
+    color:var(--muted);
+    line-height:1.5;
+    margin:0 0 22px;
+  }
+  .also-strong b{color:var(--navy);}
+
+  .result-actions{
+    display:flex;
+    gap:10px;
+  }
+  .result-actions button{flex:1;}
+
+  footer-link{
+    display:block;
+    text-align:center;
+    margin-top:36px;
+  }
+  .teacher-link{
+    background:none;
+    color:var(--muted);
+    font-size:12.5px;
+    text-decoration:underline;
+    padding:6px;
+  }
+
+  /* ---- Dashboard ---- */
+  .dash-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+  }
+  .dash-table{
+    width:100%;
+    border-collapse:collapse;
+    background:var(--white);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 8px 24px rgba(30,39,97,0.08);
+    font-size:13.5px;
+  }
+  .dash-table th{
+    background:var(--navy);
+    color:var(--white);
+    text-align:left;
+    padding:12px 14px;
+    font-weight:700;
+    font-size:11.5px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  .dash-table td{
+    padding:11px 14px;
+    border-bottom:1px solid #EEF2FA;
+  }
+  .dash-table tr:last-child td{border-bottom:none;}
+  .role-pill{
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:12px;
+    background:var(--card);
+    color:var(--navy);
+  }
+  .summary-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .summary-chip{
+    background:var(--card);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--navy);
+    flex:1;
+    min-width:100px;
+    text-align:center;
+  }
+  .summary-chip .n{display:block;font-size:20px;color:var(--orange);}
+  .empty-state{
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+    padding:50px 20px;
+  }
+  .passcode-box{
+    background:var(--white);
+    border-radius:16px;
+    padding:30px 26px;
+    box-shadow:0 8px 24px rgba(30,39,97,0.08);
+    text-align:center;
+  }
+  .err-text{color:#B3401F;font-size:13px;margin-top:10px;display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== WELCOME ===== -->
+  <div class="screen active" id="screen-welcome">
+    <div class="eyebrow">VEX IQ Robotics</div>
+    <h1>Find Your Team Role</h1>
+    <p class="sub">Answer 15 quick questions about how you like to work. There are no right answers — this just helps you and your coach figure out where you'll have the most fun and do your best work this season.</p>
+
+    <div class="badge-row">
+      <div class="badge"><span class="dot"></span>Designer</div>
+      <div class="badge"><span class="dot"></span>Builder</div>
+      <div class="badge"><span class="dot"></span>Coder</div>
+      <div class="badge"><span class="dot"></span>Strategist</div>
+      <div class="badge"><span class="dot"></span>Notebooker</div>
+    </div>
+
+    <label class="field-label" for="student-name">Your name</label>
+    <input type="text" id="student-name" placeholder="First and last name" autocomplete="off" />
+
+    <button class="btn-primary" id="start-btn" disabled>Start the questionnaire</button>
+
+    <footer-link>
+      <button class="teacher-link" id="open-teacher">Teacher dashboard</button>
+    </footer-link>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-label" id="progress-label">Question 1 of 15</div>
+
+    <div class="q-card">
+      <div class="q-number" id="q-number">Q01</div>
+      <div class="q-text" id="q-text">Loading...</div>
+      <div class="likert" id="likert-row"></div>
+    </div>
+
+    <div class="quiz-nav">
+      <button class="btn-secondary" id="back-btn">Back</button>
+      <button class="btn-secondary" id="skip-btn" style="visibility:hidden;">Skip</button>
+    </div>
+  </div>
+
+  <!-- ===== RESULTS ===== -->
+  <div class="screen" id="screen-results">
+    <div class="result-hero">
+      <div class="circle c1"></div>
+      <div class="circle c2"></div>
+      <div class="content">
+        <div class="result-eyebrow" id="result-name">Results for ...</div>
+        <div class="result-role" id="result-role">Designer</div>
+        <div class="result-tagline" id="result-tagline">The architect of the robot</div>
+        <div class="result-desc" id="result-desc">...</div>
+      </div>
+    </div>
+
+    <p class="also-strong" id="also-strong"></p>
+
+    <div class="bars">
+      <h3>Your full breakdown</h3>
+      <div id="bar-rows"></div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-secondary" id="retake-btn">Retake quiz</button>
+      <button class="btn-primary" id="done-btn" style="margin-top:0;">Save &amp; finish</button>
+    </div>
+    <div class="err-text" id="save-status" style="text-align:center;margin-top:14px;"></div>
+  </div>
+
+  <!-- ===== TEACHER GATE ===== -->
+  <div class="screen" id="screen-gate">
+    <div class="eyebrow">Teacher dashboard</div>
+    <h1>Enter passcode</h1>
+    <p class="sub">This just keeps students from browsing everyone's results by accident — set your own in the code before class if you'd like.</p>
+    <div class="passcode-box">
+      <input type="text" id="passcode-input" placeholder="Passcode" style="text-align:center;margin-bottom:6px;" />
+      <div class="err-text" id="passcode-err">That's not it — try again.</div>
+      <button class="btn-primary" id="passcode-submit">Enter</button>
+      <button class="btn-secondary" id="gate-back" style="margin-top:10px;width:100%;">Back to quiz</button>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="screen" id="screen-dashboard">
+    <div class="dash-header">
+      <div>
+        <div class="eyebrow">Teacher dashboard</div>
+        <h1 style="font-size:24px;margin-top:6px;">Class results</h1>
+      </div>
+      <button class="btn-secondary" id="refresh-btn">Refresh</button>
+    </div>
+
+    <div class="summary-row" id="summary-row"></div>
+
+    <div id="dash-table-wrap"></div>
+
+    <footer-link>
+      <button class="teacher-link" id="dash-back">Back to quiz</button>
+    </footer-link>
+  </div>
+
+</div>
+
+<script>
+const PASSCODE = "vex2026";
+
+const ROLES = ["Designer","Builder","Coder","Strategist","Notebooker"];
+
+const ROLE_INFO = {
+  Designer: {
+    tagline: "The architect of the robot",
+    desc: "You like to picture how something should work before it's built. On your team, you'll figure out what the robot needs to do and plan out the mechanisms to do it."
+  },
+  Builder: {
+    tagline: "The engineer of the team",
+    desc: "You like putting pieces together and seeing results with your hands. On your team, you'll turn plans into a real, working robot — testing and adjusting until it's right."
+  },
+  Coder: {
+    tagline: "The programmer of the team",
+    desc: "You like solving problems step by step with logic. On your team, you'll write the instructions that make the robot move on its own and respond to the controller."
+  },
+  Strategist: {
+    tagline: "The game planner of the team",
+    desc: "You like thinking ahead and figuring out the smartest plan. On your team, you'll study the rules, scout other teams, and help build a winning game plan."
+  },
+  Notebooker: {
+    tagline: "The historian and journalist",
+    desc: "You like keeping things organized and telling the story clearly. On your team, you'll document every idea, build, and code update in the engineering notebook."
+  }
+};
+
+// 3 statements per role, shuffled into one fixed order
+const QUESTIONS = [
+  { role: "Designer",   text: "I like imagining different ways to solve a problem before anything gets built." },
+  { role: "Builder",    text: "I like using tools and putting pieces together with my hands." },
+  { role: "Strategist", text: "I like thinking about the smartest plan to win a game or challenge." },
+  { role: "Coder",      text: "I enjoy solving problems using logic and step-by-step instructions." },
+  { role: "Notebooker", text: "I like writing down and organizing information clearly." },
+  { role: "Builder",    text: "I don't mind rebuilding something several times until it works right." },
+  { role: "Designer",   text: "I enjoy sketching or planning out an idea before making it real." },
+  { role: "Strategist", text: "I enjoy watching how other teams play and learning from them." },
+  { role: "Notebooker", text: "I enjoy keeping track of details that other people might forget." },
+  { role: "Coder",      text: "I like figuring out why something isn't working and fixing it." },
+  { role: "Designer",   text: "I like understanding why something needs to work a certain way before deciding how to build it." },
+  { role: "Notebooker", text: "I like telling the story of how something was made, step by step." },
+  { role: "Strategist", text: "I'm good at helping a group agree on a plan." },
+  { role: "Builder",    text: "I enjoy building things and testing them to see if they actually work." },
+  { role: "Coder",      text: "I'm interested in learning more about programming or computer science." },
+];
+
+const LIKERT_LABELS = ["Strongly\ndisagree","Disagree","Neutral","Agree","Strongly\nagree"];
+
+let currentQ = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let studentName = "";
+
+// ---------- Screen switching ----------
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+// ---------- Welcome ----------
+const nameInput = document.getElementById("student-name");
+const startBtn = document.getElementById("start-btn");
+nameInput.addEventListener("input", () => {
+  startBtn.disabled = nameInput.value.trim().length === 0;
+});
+startBtn.addEventListener("click", () => {
+  studentName = nameInput.value.trim();
+  currentQ = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  renderQuestion();
+  showScreen("screen-quiz");
+});
+
+// ---------- Quiz ----------
+const likertRow = document.getElementById("likert-row");
+const qText = document.getElementById("q-text");
+const qNumber = document.getElementById("q-number");
+const progressFill = document.getElementById("progress-fill");
+const progressLabel = document.getElementById("progress-label");
+const backBtn = document.getElementById("back-btn");
+
+function renderQuestion(){
+  const q = QUESTIONS[currentQ];
+  qNumber.textContent = "Q" + String(currentQ+1).padStart(2,"0");
+  qText.textContent = q.text;
+  progressFill.style.width = ((currentQ)/QUESTIONS.length*100) + "%";
+  progressLabel.textContent = `Question ${currentQ+1} of ${QUESTIONS.length}`;
+  backBtn.style.visibility = currentQ === 0 ? "hidden" : "visible";
+
+  likertRow.innerHTML = "";
+  LIKERT_LABELS.forEach((lbl, i) => {
+    const val = i+1;
+    const btn = document.createElement("button");
+    btn.innerHTML = `<span class="num">${val}</span><span class="lbl">${lbl.replace("\n","<br>")}</span>`;
+    if(answers[currentQ] === val) btn.classList.add("selected");
+    btn.addEventListener("click", () => selectAnswer(val));
+    likertRow.appendChild(btn);
+  });
+}
+
+function selectAnswer(val){
+  answers[currentQ] = val;
+  renderQuestion();
+  setTimeout(() => {
+    if(currentQ < QUESTIONS.length - 1){
+      currentQ++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 220);
+}
+
+backBtn.addEventListener("click", () => {
+  if(currentQ > 0){
+    currentQ--;
+    renderQuestion();
+  }
+});
+
+// ---------- Scoring ----------
+let lastScores = {};
+let lastTop = "";
+
+function finishQuiz(){
+  const scores = { Designer:0, Builder:0, Coder:0, Strategist:0, Notebooker:0 };
+  QUESTIONS.forEach((q, i) => {
+    scores[q.role] += (answers[i] || 3);
+  });
+  lastScores = scores;
+
+  const sorted = ROLES.slice().sort((a,b) => scores[b]-scores[a]);
+  lastTop = sorted[0];
+  renderResults(scores, sorted);
+  showScreen("screen-results");
+}
+
+function renderResults(scores, sorted){
+  const top = sorted[0];
+  const second = sorted[1];
+  const info = ROLE_INFO[top];
+
+  document.getElementById("result-name").textContent = `Results for ${studentName || "you"}`;
+  document.getElementById("result-role").textContent = top;
+  document.getElementById("result-tagline").textContent = info.tagline;
+  document.getElementById("result-desc").textContent = info.desc;
+
+  const gapToSecond = scores[top] - scores[second];
+  const alsoStrong = document.getElementById("also-strong");
+  if(gapToSecond <= 2){
+    alsoStrong.innerHTML = `You're close between roles — <b>${top}</b> and <b>${second}</b> both fit well. Some students end up doing both.`;
+  } else {
+    alsoStrong.innerHTML = `Your next strongest fit is <b>${second}</b>.`;
+  }
+
+  const max = 15;
+  const barRows = document.getElementById("bar-rows");
+  barRows.innerHTML = "";
+  sorted.forEach(role => {
+    const pct = Math.round((scores[role]/max)*100);
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `
+      <div class="name">${role}</div>
+      <div class="bar-track"><div class="bar-fill ${role===top?'top':''}" style="width:0%"></div></div>
+      <div class="score">${scores[role]}/15</div>
+    `;
+    barRows.appendChild(row);
+    requestAnimationFrame(() => {
+      row.querySelector(".bar-fill").style.width = pct + "%";
+    });
+  });
+}
+
+document.getElementById("retake-btn").addEventListener("click", () => {
+  currentQ = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  renderQuestion();
+  showScreen("screen-quiz");
+});
+
+// ---------- Save result ----------
+document.getElementById("done-btn").addEventListener("click", async () => {
+  const statusEl = document.getElementById("save-status");
+  statusEl.style.display = "block";
+  statusEl.style.color = "#5C6B8A";
+  statusEl.textContent = "Saving...";
+  try{
+    const key = `submission:${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+    const payload = {
+      name: studentName || "(no name)",
+      scores: lastScores,
+      topRole: lastTop,
+      timestamp: new Date().toISOString()
+    };
+    const result = await window.storage.set(key, JSON.stringify(payload), true);
+    if(result){
+      statusEl.style.color = "#1F7A54";
+      statusEl.textContent = "Saved! You can close this or retake the quiz.";
+    } else {
+      throw new Error("no result");
+    }
+  }catch(e){
+    statusEl.style.color = "#B3401F";
+    statusEl.textContent = "Couldn't save — check your connection and try again.";
+  }
+});
+
+// ---------- Teacher gate ----------
+document.getElementById("open-teacher").addEventListener("click", () => {
+  document.getElementById("passcode-input").value = "";
+  document.getElementById("passcode-err").style.display = "none";
+  showScreen("screen-gate");
+});
+document.getElementById("gate-back").addEventListener("click", () => showScreen("screen-welcome"));
+
+document.getElementById("passcode-submit").addEventListener("click", checkPasscode);
+document.getElementById("passcode-input").addEventListener("keydown", (e) => {
+  if(e.key === "Enter") checkPasscode();
+});
+function checkPasscode(){
+  const val = document.getElementById("passcode-input").value;
+  if(val === PASSCODE){
+    loadDashboard();
+    showScreen("screen-dashboard");
+  } else {
+    document.getElementById("passcode-err").style.display = "block";
+  }
+}
+
+document.getElementById("dash-back").addEventListener("click", () => showScreen("screen-welcome"));
+document.getElementById("refresh-btn").addEventListener("click", loadDashboard);
+
+// ---------- Dashboard ----------
+async function loadDashboard(){
+  const wrap = document.getElementById("dash-table-wrap");
+  const summaryRow = document.getElementById("summary-row");
+  wrap.innerHTML = `<div class="empty-state">Loading submissions...</div>`;
+  summaryRow.innerHTML = "";
+
+  try{
+    const listResult = await window.storage.list("submission:", true);
+    const keys = (listResult && listResult.keys) || [];
+
+    if(keys.length === 0){
+      wrap.innerHTML = `<div class="empty-state">No student submissions yet. Once students finish the quiz and tap "Save &amp; finish," they'll show up here.</div>`;
+      return;
+    }
+
+    const rows = [];
+    for(const key of keys){
+      try{
+        const r = await window.storage.get(key, true);
+        if(r && r.value){
+          rows.push(JSON.parse(r.value));
+        }
+      }catch(e){ /* skip unreadable entries */ }
+    }
+
+    rows.sort((a,b) => a.name.localeCompare(b.name));
+
+    // Summary chips
+    const counts = { Designer:0, Builder:0, Coder:0, Strategist:0, Notebooker:0 };
+    rows.forEach(r => { if(counts[r.topRole] !== undefined) counts[r.topRole]++; });
+    summaryRow.innerHTML = ROLES.map(role => `
+      <div class="summary-chip"><span class="n">${counts[role]}</span>${role}</div>
+    `).join("");
+
+    // Table
+    let html = `<table class="dash-table"><thead><tr>
+      <th>Name</th><th>Top role</th><th>Designer</th><th>Builder</th><th>Coder</th><th>Strategist</th><th>Notebooker</th>
+    </tr></thead><tbody>`;
+    rows.forEach(r => {
+      html += `<tr>
+        <td>${escapeHtml(r.name)}</td>
+        <td><span class="role-pill">${escapeHtml(r.topRole)}</span></td>
+        <td>${r.scores.Designer}</td>
+        <td>${r.scores.Builder}</td>
+        <td>${r.scores.Coder}</td>
+        <td>${r.scores.Strategist}</td>
+        <td>${r.scores.Notebooker}</td>
+      </tr>`;
+    });
+    html += `</tbody></table>`;
+    wrap.innerHTML = html;
+
+  }catch(e){
+    wrap.innerHTML = `<div class="empty-state">Couldn't load submissions. Check your connection and tap Refresh.</div>`;
+  }
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// init
+renderQuestion();
+</script>
+</body>
+</html>
