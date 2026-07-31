@@ -6,6 +6,9 @@
 <title>VEX IQ Role Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Fira+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
   :root{
     --navy:#1E2761;
@@ -505,6 +508,31 @@
 <script>
 const PASSCODE = "vex2026";
 
+// ---------- Firebase ----------
+// This tool shares the same Firebase project as your other classroom tools.
+const firebaseConfig = {
+  apiKey: "AIzaSyDgMaA57Lr8nzf8tj2VUaTCMUeKQuVExFk",
+  authDomain: "cca-device-manager.firebaseapp.com",
+  databaseURL: "https://cca-device-manager-default-rtdb.firebaseio.com",
+  projectId: "cca-device-manager",
+  storageBucket: "cca-device-manager.firebasestorage.app",
+  messagingSenderId: "928900813459",
+  appId: "1:928900813459:web:0085cf44d145d0db43b366",
+  measurementId: "G-NMQKPD0B0X"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const ROLE_FINDER_PATH = "roleFinder";
+
+// Sign in anonymously so the database rules (auth != null) let this page
+// read/write. This is invisible to students — no login screen appears.
+const authReady = new Promise((resolve, reject) => {
+  firebase.auth().onAuthStateChanged(user => {
+    if (user) resolve(user);
+  });
+  firebase.auth().signInAnonymously().catch(reject);
+});
+
 const ROLES = ["Designer","Builder","Coder","Strategist","Notebooker"];
 
 const ROLE_INFO = {
@@ -691,20 +719,17 @@ document.getElementById("done-btn").addEventListener("click", async () => {
   statusEl.style.color = "#5C6B8A";
   statusEl.textContent = "Saving...";
   try{
-    const key = `submission:${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+    await authReady;
     const payload = {
       name: studentName || "(no name)",
       scores: lastScores,
       topRole: lastTop,
       timestamp: new Date().toISOString()
     };
-    const result = await window.storage.set(key, JSON.stringify(payload), true);
-    if(result){
-      statusEl.style.color = "#1F7A54";
-      statusEl.textContent = "Saved! You can close this or retake the quiz.";
-    } else {
-      throw new Error("no result");
-    }
+    const newRef = db.ref(ROLE_FINDER_PATH).push();
+    await newRef.set(payload);
+    statusEl.style.color = "#1F7A54";
+    statusEl.textContent = "Saved! You can close this or retake the quiz.";
   }catch(e){
     statusEl.style.color = "#B3401F";
     statusEl.textContent = "Couldn't save — check your connection and try again.";
@@ -744,22 +769,14 @@ async function loadDashboard(){
   summaryRow.innerHTML = "";
 
   try{
-    const listResult = await window.storage.list("submission:", true);
-    const keys = (listResult && listResult.keys) || [];
+    await authReady;
+    const snapshot = await db.ref(ROLE_FINDER_PATH).once("value");
+    const val = snapshot.val() || {};
+    const rows = Object.values(val);
 
-    if(keys.length === 0){
+    if(rows.length === 0){
       wrap.innerHTML = `<div class="empty-state">No student submissions yet. Once students finish the quiz and tap "Save &amp; finish," they'll show up here.</div>`;
       return;
-    }
-
-    const rows = [];
-    for(const key of keys){
-      try{
-        const r = await window.storage.get(key, true);
-        if(r && r.value){
-          rows.push(JSON.parse(r.value));
-        }
-      }catch(e){ /* skip unreadable entries */ }
     }
 
     rows.sort((a,b) => a.name.localeCompare(b.name));
